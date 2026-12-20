@@ -1,213 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Tap Rush Tournament</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tap Rush</title>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f6f4ff;--card:#fff;--text:#1d1b2e;--muted:#6b6880;--accent:#6c3df5;--hit:#ff7a1a;--line:#e3dffa}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14121f;--card:#201d33;--text:#f1eeff;--muted:#a7a2c4;--accent:#8f6bff;--hit:#ff8d3a;--line:#34304f}}
-:root[data-theme="dark"]{--bg:#14121f;--card:#201d33;--text:#f1eeff;--muted:#a7a2c4;--accent:#8f6bff;--hit:#ff8d3a;--line:#34304f}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-.wrap{max-width:480px;margin:0 auto;padding:16px}
-h1{margin:0 0 4px;font-size:26px}
-.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.ad{border:1px dashed var(--muted);color:var(--muted);text-align:center;font-size:12px;padding:12px;border-radius:12px;margin-bottom:12px}
-input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;font-weight:600;margin-top:10px}
-.lang{display:flex;gap:8px;margin-bottom:10px}.lang button{margin:0;padding:8px;font-size:14px;background:transparent;color:var(--accent);border:1px solid var(--accent)}.lang button.on{background:var(--accent);color:#fff}
-button.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-.hud{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
-#arena{position:relative;height:340px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;touch-action:manipulation}
-.t{position:absolute;width:60px;height:60px;border-radius:50%;background:var(--hit);border:0;padding:0;margin:0;font-size:22px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
-.t.gold{background:#f5c400;color:#222}
-ol{margin:0;padding-left:22px}li{padding:5px 0;display:flex;justify-content:space-between}
-.hide{display:none}
-.big{font-size:42px;font-weight:800;text-align:center;margin:6px 0}
-</style>
-</head>
+body{font-family:sans-serif;text-align:center;background:#0f0f1a;color:white;margin:0;padding:20px}
+button{padding:14px 25px;font-size:18px;border:none;border-radius:12px;background:#a06bff;color:white;width:100%;margin-top:10px}
+input{padding:14px;font-size:16px;border-radius:12px;border:none;width:92%;background:#1a1a2e;color:white}
+#game{width:100%;height:320px;background:#1e1e2e;border-radius:15px;position:relative;margin-top:15px;display:none;overflow:hidden}
+#dot{width:70px;height:70px;background:orange;border-radius:50%;position:absolute}
+.card{background:#1e1e2e;padding:15px;border-radius:15px;margin-top:15px;text-align:left}
+</style></head>
 <body>
-<div class="wrap">
-  <h1>⚡ Tap Rush</h1>
-  <div class="lang"><button data-l="en">English</button><button data-l="ur">اردو</button><button data-l="hi">हिन्दी</button></div>
-  <p class="sub" data-i="intro">30-second tournament. Tap the orange dots, gold ones give 5 points.</p>
-  <div class="ad" id="banner" data-i="banner">Ad space (banner)</div>
-
-  <div id="home" class="card">
-    <input id="name" maxlength="14" placeholder="Your name">
-    <button id="start" data-i="play">Play</button>
-  </div>
-
-  <div id="game" class="hide">
-    <div class="hud"><span><span data-i="score">Score:</span> <span id="sc">0</span></span><span><span data-i="time">Time:</span> <span id="tm">30</span></span></div>
-    <div id="arena"></div>
-  </div>
-
-  <div id="over" class="card hide">
-    <div class="sub" style="text-align:center" data-i="yourscore">Your score</div>
-    <div class="big" id="final">0</div>
-    <p class="sub" id="msg" style="text-align:center"></p>
-    <button id="again" data-i="again">Play again</button>
-    <button class="alt" id="adbtn" data-i="adbtn">Watch ad for +10 bonus points</button>
-  </div>
-
-  <div id="adwall" class="card hide" style="text-align:center">
-    <div data-i="adplay">Ad playing…</div><div class="big" id="adt">5</div>
-    <div class="sub" data-i="demoad">Demo ad. Connect a real ad network (AdMob/AdSense) to earn.</div>
-  </div>
-
-  <div class="card" id="rw">
-    <strong data-i="rw">💰 Rewards</strong>
-    <p class="sub" data-i="rwinfo"></p>
-    <div><span data-i="mypts">Your points:</span> <b id="pts">0</b></div>
-    <div><span data-i="est">Estimated share:</span> <b id="estv">—</b></div>
-    <input id="contact" maxlength="40" style="margin-top:10px">
-    <button id="wd" data-i="wd">Request payout</button>
-    <p class="sub" id="wdmsg"></p>
-  </div>
-
-  <div class="card">
-    <strong data-i="lb">🏆 Leaderboard</strong>
-    <ol id="lb"><li><span>No scores yet</span></li></ol>
-  </div>
-</div>
+<h1>⚡ Tap Rush</h1>
+<p>30-second tournament. Tap orange dots.</p>
+<input id="name" placeholder="Apna naam likho"><br>
+<button onclick="start()">Play</button>
+<div style="margin-top:10px">Time: <span id="time">30</span> | Score: <span id="score">0</span></div>
+<div id="game"><div id="dot" onclick="tap()"></div></div>
+<div class="card"><b>💰 Rewards</b><br>40% share - Minimum payout: 500 PKR<br>Your points: <span id="pts">0</span><br><br>
+<input id="num" placeholder="JazzCash / Easypaisa number"><br>
+<button onclick="payout()">Request payout</button></div>
+<div class="card"><b>🏆 Leaderboard</b><div id="board">No scores yet</div></div>
 <script>
-const $=id=>document.getElementById(id);
-const L={
-en:{intro:'30-second tournament. Tap the orange dots, gold ones give 5 points.',banner:'Ad space (banner)',play:'Play',score:'Score:',time:'Time:',yourscore:'Your score',again:'Play again',adbtn:'Watch ad for +10 bonus points',adplay:'Ad playing…',demoad:'Demo ad. Connect a real ad network (AdMob/AdSense) to earn.',lb:'🏆 Leaderboard',none:'No scores yet',bonus:'Bonus +10 added!',name:'Your name',guest:'Player'},
-ur:{intro:'30 سیکنڈ کا ٹورنامنٹ۔ نارنجی نقطوں پر ٹیپ کریں، سنہری نقطے 5 پوائنٹ دیتے ہیں۔',banner:'اشتہار کی جگہ (بینر)',play:'کھیلیں',score:'اسکور:',time:'وقت:',yourscore:'آپ کا اسکور',again:'دوبارہ کھیلیں',adbtn:'اشتہار دیکھیں اور +10 بونس پوائنٹ پائیں',adplay:'اشتہار چل رہا ہے…',demoad:'یہ ڈیمو اشتہار ہے۔ کمائی کے لیے اصل ایڈ نیٹ ورک جوڑیں۔',lb:'🏆 لیڈر بورڈ',none:'ابھی کوئی اسکور نہیں',bonus:'+10 بونس شامل ہو گیا!',name:'آپ کا نام',guest:'کھلاڑی'},
-hi:{intro:'30 सेकंड का टूर्नामेंट। नारंगी बिंदुओं पर टैप करें, सुनहरे बिंदु 5 पॉइंट देते हैं।',banner:'विज्ञापन की जगह (बैनर)',play:'खेलें',score:'स्कोर:',time:'समय:',yourscore:'आपका स्कोर',again:'फिर से खेलें',adbtn:'विज्ञापन देखें और +10 बोनस पॉइंट पाएं',adplay:'विज्ञापन चल रहा है…',demoad:'यह डेमो विज्ञापन है। कमाई के लिए असली ऐड नेटवर्क जोड़ें।',lb:'🏆 लीडरबोर्ड',none:'अभी कोई स्कोर नहीं',bonus:'+10 बोनस जुड़ गया!',name:'आपका नाम',guest:'खिलाड़ी'}};
-Object.assign(L.en,{rw:'💰 Rewards',rwinfo:'40% of the real ad earnings each month is shared among all players by points. The rest goes to the app owner. Payouts are not guaranteed and depend on earnings. Never tap ads to earn: cheating means a ban. Minimum payout: 500 PKR.',mypts:'Your points:',est:'Estimated share:',contact:'JazzCash / Easypaisa number',wd:'Request payout',wdok:'Request sent. You will be paid after the month is closed.',wdmin:'Your share is below the minimum payout.',wdfail:'Rewards server is not connected or number is missing.'});
-Object.assign(L.ur,{rw:'💰 انعامات',rwinfo:'ہر ماہ اشتہارات سے اصل کمائی کا 40% تمام کھلاڑیوں میں پوائنٹس کے حساب سے تقسیم ہوتا ہے۔ باقی ایپ کے مالک کا ہے۔ ادائیگی یقینی نہیں، کمائی پر منحصر ہے۔ کمانے کے لیے اشتہارات پر ٹیپ نہ کریں، دھوکہ کی صورت میں بند کر دیا جائے گا۔ کم از کم رقم: 500 روپے۔',mypts:'آپ کے پوائنٹس:',est:'اندازہ شدہ حصہ:',contact:'جاز کیش / ایزی پیسہ نمبر',wd:'رقم کی درخواست',wdok:'درخواست بھیج دی گئی۔ ماہ کے بند ہونے پر ادائیگی ہوگی۔',wdmin:'آپ کا حصہ کم از کم رقم سے کم ہے۔',wdfail:'سرور منسلک نہیں یا نمبر درج نہیں۔'});
-Object.assign(L.hi,{rw:'💰 इनाम',rwinfo:'हर महीने विज्ञापनों की असली कमाई का 40% सभी खिलाड़ियों में पॉइंट्स के हिसाब से बांटा जाता है। बाकी ऐप मालिक का है। भुगतान पक्का नहीं, कमाई पर निर्भर है। कमाने के लिए विज्ञापनों पर टैप न करें, धोखाधड़ी पर बैन होगा। न्यूनतम राशि: 500 रुपये।',mypts:'आपके पॉइंट्स:',est:'अनुमानित हिस्सा:',contact:'JazzCash / Easypaisa नंबर',wd:'भुगतान का अनुरोध',wdok:'अनुरोध भेज दिया। महीना बंद होने पर भुगतान होगा।',wdmin:'आपका हिस्सा न्यूनतम राशि से कम है।',wdfail:'सर्वर नहीं जुड़ा या नंबर नहीं डाला।'});
-let lang='en',curRows=[];
-const t=k=>L[lang][k];
-function setLang(l){
-  lang=l;
-  try{localStorage.setItem('tr_lang',l)}catch(e){}
-  document.documentElement.lang=l;
-  document.documentElement.dir=l==='ur'?'rtl':'ltr';
-  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
-  $('name').placeholder=t('name');$('contact').placeholder=t('contact');updRW();
-  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
-  renderLB(curRows);
-}
-document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
-let score=0,left=30,timer=null,spawn=null,best=0,db=null,lastScore=0,bonusUsed=false,local=(()=>{try{return JSON.parse(localStorage.getItem('tr_lb')||'[]')}catch(e){return[]}})();
-try{$('name').value=localStorage.getItem('tr_name')||''}catch(e){}
-
-function renderLB(rows){
-  curRows=rows;
-  const ol=$('lb');ol.textContent='';
-  if(!rows.length){const li=document.createElement('li');li.textContent=t('none');ol.appendChild(li);return}
-  rows.forEach(r=>{const li=document.createElement('li');
-    const a=document.createElement('span');a.textContent=r.name;
-    const b=document.createElement('b');b.textContent=r.score;
-    li.append(a,b);ol.appendChild(li)})
-}
-curRows=local.slice(0,10);{let s='en';try{s=localStorage.getItem('tr_lang')||'en'}catch(e){}setLang(L[s]?s:'en')}
-
-
-function show(id){['home','game','over','adwall'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
-
-function target(){
-  const a=$('arena'),gold=Math.random()<0.15;
-  const b=document.createElement('button');
-  b.className='t'+(gold?' gold':'');b.textContent=gold?'★':'';
-  b.style.left=Math.random()*(a.clientWidth-60)+'px';
-  b.style.top=Math.random()*(a.clientHeight-60)+'px';
-  b.onclick=()=>{score+=gold?5:1;$('sc').textContent=score;b.remove()};
-  a.appendChild(b);
-  setTimeout(()=>b.remove(),gold?700:1100);
-}
-
+let s=0,t=30,iv=null;
 function start(){
-  const n=$('name').value.trim()||t('guest');
-  try{localStorage.setItem('tr_name',n)}catch(e){}
-  score=0;left=30;bonusUsed=false;$('sc').textContent=0;$('tm').textContent=30;$('arena').textContent='';
-  show('game');
-  spawn=setInterval(target,520);
-  timer=setInterval(()=>{left--;$('tm').textContent=left;if(left<=0)end()},1000);
-}
-
-async function end(){
-  clearInterval(timer);clearInterval(spawn);
-  lastScore=score;addPoints(score);
-  $('final').textContent=score;
-  $('msg').textContent='';
-  $('adbtn').classList.remove('hide');
-  show('over');
-  await save(score);
-}
-
-async function save(s){
-  const name=$('name').value.trim()||t('guest');
-  if(db){
-    try{await db.collection('scores').add({name:name.slice(0,14),score:s,at:Date.now()});return}catch(e){}
-  }
-  local.push({name,score:s});
-  local.sort((a,b)=>b.score-a.score);local=local.slice(0,10);try{localStorage.setItem('tr_lb',JSON.stringify(local))}catch(e){}
-  renderLB(local.slice(0,10));
-}
-
-const BANNER_ID='ca-app-pub-8922916995748009/2363788818'; // your AdMob banner unit
-const REWARD_ID='ca-app-pub-3940256099942544/5224354917'; // Google TEST id: replace with yours
-const AD=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob;
-(async()=>{const A=AD();if(!A)return;try{await A.initialize();$('banner').style.display='none';document.body.style.paddingBottom='70px';await A.showBanner({adId:BANNER_ID,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0})}catch(e){}})();
-async function watchAd(done){
-  const A=AD();
-  if(A){try{await A.prepareRewardVideoAd({adId:REWARD_ID});await A.showRewardVideoAd()}catch(e){}done();return}
-  show('adwall');let t=5;$('adt').textContent=t;
-  const i=setInterval(()=>{t--;$('adt').textContent=t;if(t<=0){clearInterval(i);done()}},1000);
-}
-
-const FB_CONFIG=null; // Firebase web config: paste your object here
-const MIN_PAYOUT=500;
-let points=0,uid=null,fs=null,cfg={pool:0,total:0};
-try{points=+localStorage.getItem('tr_pts')||0}catch(e){}
-function est(){return cfg.total>0?Math.floor(points/cfg.total*cfg.pool):0}
-function updRW(){$('pts').textContent=points;$('estv').textContent=cfg.total>0?est()+' PKR':'\u2014'}
-async function addPoints(n){
-  points+=n;try{localStorage.setItem('tr_pts',points)}catch(e){}
-  updRW();
-  if(fs&&uid){try{await fs.collection('players').doc(uid).set({name:($('name').value.trim()||t('guest')).slice(0,14),points},{merge:true})}catch(e){}}
-}
-(async()=>{
-  if(!FB_CONFIG)return;
-  try{
-    for(const f of ['app','auth','firestore'])await new Promise((r,j)=>{const x=document.createElement('script');x.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-'+f+'-compat.js';x.onload=r;x.onerror=j;document.head.appendChild(x)});
-    firebase.initializeApp(FB_CONFIG);
-    uid=(await firebase.auth().signInAnonymously()).user.uid;
-    fs=firebase.firestore();
-    const d=await fs.collection('config').doc('pool').get();
-    if(d.exists)cfg=d.data();
-    updRW();
-  }catch(e){}
-})();
-$('wd').onclick=async()=>{
-  const c=$('contact').value.trim(),m=$('wdmsg');
-  if(!fs||!c){m.textContent=t('wdfail');return}
-  if(est()<MIN_PAYOUT){m.textContent=t('wdmin');return}
-  try{await fs.collection('withdrawals').add({uid,name:$('name').value.trim().slice(0,14),contact:c.slice(0,40),points,est:est(),at:Date.now()});m.textContent=t('wdok')}
-  catch(e){m.textContent=t('wdfail')}
-};
-$('start').onclick=start;
-$('again').onclick=()=>watchAd(start);
-$('adbtn').onclick=()=>{
-  if(bonusUsed)return;
-  watchAd(async()=>{
-    bonusUsed=true;lastScore+=10;addPoints(10);
-    $('final').textContent=lastScore;
-    $('msg').textContent=t('bonus');
-    $('adbtn').classList.add('hide');
-    show('over');
-    await save(lastScore);
-  });
-};
-</script>
-</body>
-</html>
+let n=document.getElementById('name').value;
+if(!n){alert('Pehle naam likho!');return;}
+s=0;t=30;document.getElementById('score').innerText=0;
+document.getElementById('game').style.display='block';
+move();clearInterval(iv);
+iv=setInterval(()=>{t--;document.getElementById('time').innerText=t;
+if(t<=0){clearInterval(iv);alert('Game Over! Score: '+s);
+document.getElementById('pts').innerText=s;
+document.getElementById('board').innerHTML=n+' - '+s+' points';
+document.getElementById('game').style.display='none';}},1000);}
+function move(){let d=document.getElementById('dot');
+d.style.left=Math.random()*80+'%';d.style.top=Math.random()*75+'%';}
+function tap(){s++;document.getElementById('score').innerText=s;move();}
+function payout(){
+let num=document.getElementById('num').value;
+if(!num){alert('Pehle JazzCash number likho!');return;}
+alert('Payout request mil gayi! Number: '+num+' Points: '+s);}
+</script></body></html>
