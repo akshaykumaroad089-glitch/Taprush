@@ -28,6 +28,23 @@ jobs:
           r("window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob","window.AdMobPlugin||(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob)")
           r("if(!A)return;try{await A.initialize()","if(!A){$('banner').textContent='Ad plugin not found';return}try{await A.initialize()")
           r("margin:0})}catch(e){}})();","margin:0})}catch(e){$('banner').style.display='';$('banner').textContent='Ad error: '+(e&&e.message||e)}})();")
+          r('</script>\n</body>','''</script>
+          <script>
+          (async()=>{
+          const b=document.getElementById('banner'),L=t=>{b.style.display='';b.textContent=t},w=ms=>new Promise(r=>setTimeout(r,ms));
+          await w(3000);
+          const C=window.Capacitor,A=window.AdMobPlugin;
+          L('DBG1 native='+(C&&C.isNativePlatform?C.isNativePlatform():'noCap')+' plugin='+(!!A));
+          if(!A)return;
+          try{
+          await Promise.race([A.initialize(),w(8000).then(()=>{throw new Error('init timeout')})]);
+          L('DBG2 init ok');
+          await A.showBanner({adId:'ca-app-pub-8922916995748009/2363788818',adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0});
+          L('DBG3 banner requested');
+          }catch(e){L('DBG ERR '+(e&&e.message||e))}
+          })();
+          </script>
+          </body>''')
           open(p,'w',encoding='utf-8').write(s)
           PY
       - run: npx cap add android
